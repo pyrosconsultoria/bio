@@ -177,10 +177,10 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--laranja-claro);outl
 .rev{opacity:0;transform:translateY(22px);transition:opacity .8s var(--suave),transform .8s var(--suave)}
 .rev.in{opacity:1;transform:none}
 .intro .topo>*:not(.logo){opacity:0}
-.intro.pronto .topo>*{animation:sobe .8s var(--suave) both}
+.intro.pronto .topo>*:not(.logo){animation:sobe .6s var(--suave) both}
 .intro.pronto .topo>:nth-child(2){animation-delay:.05s}
-.intro.pronto .topo>:nth-child(3){animation-delay:.18s}
-.intro.pronto .topo>:nth-child(4){animation-delay:.3s}
+.intro.pronto .topo>:nth-child(3){animation-delay:.13s}
+.intro.pronto .topo>:nth-child(4){animation-delay:.21s}
 @keyframes sobe{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 
 /* ---------- computador ---------- */
@@ -328,7 +328,8 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--laranja-claro);outl
 
   /* ---------- entradas ao rolar ---------- */
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .15 });
-  document.querySelectorAll(".rev").forEach(el => io.observe(el));
+  // os blocos de baixo só entram depois do topo (senão aparecem com a parte de cima ainda vazia)
+  const soltaBlocos = () => document.querySelectorAll(".rev").forEach(el => io.observe(el));
 
   /* ---------- S.O.F.I.A. ---------- */
   const ETAPAS = ["Scanner Operacional", "Organização de Processo e Dados", "Formação e Implantação da Operação", "Integrações e Implementações Estratégicas", "Aprimoramento Contínuo e Escalabilidade"];
@@ -356,17 +357,19 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--laranja-claro);outl
   const corpo = document.body;
   const logo = document.querySelector(".logo .img"), fa = document.querySelector(".faisca"), cl = document.querySelector(".clarao");
   let jaViu = false; try { jaViu = sessionStorage.getItem("pyros-abertura"); } catch (e) {}
+  const topoPronto = espera => { corpo.classList.add("pronto"); setTimeout(soltaBlocos, espera); };
   if (calmo || jaViu || !logo.animate) {
-    corpo.classList.add("pronto");
+    topoPronto(calmo ? 0 : 250);
   } else {
     try { sessionStorage.setItem("pyros-abertura", "1"); } catch (e) {}
     logo.style.opacity = 0;
+    const acende = () => {
     fa.animate([
       { opacity: 0, transform: "translate(40px,150px) scale(.6)" },
       { opacity: 1, transform: "translate(22px,90px) scale(1)", offset: .25 },
       { opacity: 1, transform: "translate(-10px,38px) scale(1.1)", offset: .65 },
       { opacity: 1, transform: "translate(0,0) scale(1.5)" }
-    ], { duration: 560, easing: "cubic-bezier(.4,0,.6,1)", fill: "forwards" });
+    ], { duration: 380, easing: "cubic-bezier(.4,0,.6,1)", fill: "forwards" });
     setTimeout(() => {
       fa.animate([{ opacity: 1, transform: "scale(1.5)" }, { opacity: 0, transform: "scale(4)" }], { duration: 300, fill: "forwards" });
       cl.animate([{ opacity: 0, transform: "scale(.2)" }, { opacity: 1, transform: "scale(1)", offset: .3 }, { opacity: 0, transform: "scale(1.6)" }], { duration: 900, easing: "ease-out", fill: "forwards" });
@@ -374,9 +377,13 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--laranja-claro);outl
       logo.animate([
         { clipPath: "inset(0 81% 0 0)", filter: "blur(6px) brightness(2.2)" },
         { clipPath: "inset(0 0% 0 0)", filter: "blur(0) brightness(1)" }
-      ], { duration: 650, easing: "cubic-bezier(.22,.8,.3,1)" });
-      setTimeout(() => corpo.classList.add("pronto"), 280);
-    }, 560);
+      ], { duration: 550, easing: "cubic-bezier(.22,.8,.3,1)" });
+      setTimeout(() => topoPronto(380), 150);
+    }, 380);
+    };
+    // espera a logo carregar (no máximo 1,5 s) para não acender um espaço vazio
+    let foi = false; const uma = () => { if (!foi) { foi = true; acende(); } };
+    logo.decode().then(uma, uma); setTimeout(uma, 1500);
   }
 
   /* ---------- brasas ---------- */
