@@ -1,0 +1,37 @@
+# Robô do link na bio: toda quarta-feira (dia de artigo novo no blog) confere o
+# blog e, se houver artigo novo, atualiza a página sozinho.
+# Roda às 12h, 18h e 23h de quarta e às 9h de quinta (horário de Brasília),
+# para pegar o artigo mesmo que ele seja publicado mais tarde.
+name: Atualizar artigos do blog
+
+on:
+  schedule:
+    - cron: "0 15 * * 3"   # quarta 12h (Brasília = UTC-3)
+    - cron: "0 21 * * 3"   # quarta 18h
+    - cron: "0 2 * * 4"    # quarta 23h
+    - cron: "0 12 * * 4"   # quinta 9h
+  workflow_dispatch: {}     # botão para rodar na hora, se precisar
+
+permissions:
+  contents: write
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python atualizar_artigos.py
+      - name: Publicar se mudou
+        run: |
+          git add -A artigos.js assets/capas
+          if git diff --cached --quiet; then
+            echo "Sem artigo novo."
+          else
+            git config user.name "robo-link-na-bio"
+            git config user.email "robo@users.noreply.github.com"
+            git commit -m "Artigo novo no link na bio"
+            git push
+          fi

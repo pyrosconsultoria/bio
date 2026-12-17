@@ -1,0 +1,4 @@
+# Página pronta: não precisa montar nada, só publicar esta pasta.
+[build]
+  publish = "."
+  command = ""
